@@ -4,10 +4,14 @@
 
 ## 本地开发
 
+> 本项目基于 `react-scripts` 1.0.13（webpack 3），必须使用 Node 14。Node 17+ 构建时可能报 `ERR_OSSL_EVP_UNSUPPORTED`；更新的 Node 已移除 `process.binding('http_parser')`，`spdy`/`http-deceiver` 会在启动时直接抛 `No such module: http_parser`。
+>
+> `scripts/with-node14.sh` 会自动把本地 Node 14 与 Yarn 1 加入 `PATH` 后执行命令。默认使用 `~/.local/share/nodejs/node-v14.21.3-linux-x64` 和 `~/.local/share/yarn-v1.22.22`，可通过 `NODE14_HOME`、`YARN1_HOME` 环境变量覆盖；如果当前 `node` 已经是 v14，则沿用当前环境。
+
 安装依赖：
 
 ```
-npm install
+./scripts/with-node14.sh yarn install
 ```
 
 配置环境变量：
@@ -33,7 +37,7 @@ cp .env.example .env
 启动开发服务器：
 
 ```
-npm start
+./scripts/with-node14.sh yarn start
 ```
 
 浏览器访问 <http://localhost:3000>。
@@ -41,7 +45,7 @@ npm start
 生产构建：
 
 ```
-npm run build
+./scripts/with-node14.sh yarn build
 ```
 
 构建产物位于 `build/` 目录（`package.json` 中 `homepage` 为 `"./"`）。

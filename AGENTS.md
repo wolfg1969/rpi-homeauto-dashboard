@@ -15,14 +15,14 @@
 ## 常用命令
 
 ```bash
-npm install          # 安装依赖
-npm start            # 开发服务器，http://localhost:3000
-npm run build        # 生产构建，输出到 build/
-npm test             # CRA/Jest（仅有一个冒烟测试）
-npm run eject        # 不要执行
+./scripts/with-node14.sh yarn install   # 安装依赖
+./scripts/with-node14.sh yarn start     # 开发服务器，http://localhost:3000
+./scripts/with-node14.sh yarn build     # 生产构建，输出到 build/
+./scripts/with-node14.sh yarn test      # CRA/Jest（仅有一个冒烟测试）
+# 不要执行 yarn eject
 ```
 
-注意：`react-scripts` 1.0.13 使用 webpack 3，需要较旧的 Node。Node 17+ 构建时可能报 `ERR_OSSL_EVP_UNSUPPORTED`；更新的 Node 已移除 `process.binding('http_parser')`，`spdy`/`http-deceiver` 会在启动时直接抛 `No such module: http_parser`。推荐用 n 或 nvm 安装 Node 14.21.3 后切换使用，并为其安装独立的 yarn 1.x（corepack 提供的 yarn 需要 Node 18+）。
+注意：`react-scripts` 1.0.13 使用 webpack 3，必须使用 Node 14。Node 17+ 构建时可能报 `ERR_OSSL_EVP_UNSUPPORTED`；更新的 Node 已移除 `process.binding('http_parser')`，`spdy`/`http-deceiver` 会在启动时直接抛 `No such module: http_parser`。`scripts/with-node14.sh` 会把本地 Node 14.21.3（默认 `~/.local/share/nodejs/node-v14.21.3-linux-x64`）和 Yarn 1.22.22（默认 `~/.local/share/yarn-v1.22.22`）加入 `PATH` 后执行命令，路径可用 `NODE14_HOME` / `YARN1_HOME` 覆盖。若当前 `node -v` 已是 v14，也可用 n/nvm 切换后直接执行 `yarn start` 等命令。
 
 ## 环境变量
 
@@ -53,6 +53,7 @@ src/reducers/index.js     combineReducers 注册所有 reducer
 src/components/*.js       展示组件，通过 connect/mapStateToProps 取 state
 src/helper.js             AQI 数值到颜色 class 的映射
 src/registerServiceWorker.js  CRA 默认 service worker
+scripts/with-node14.sh    使用 Node 14 工具链执行命令（开发、构建入口）
 ```
 
 ### 数据流与轮询
