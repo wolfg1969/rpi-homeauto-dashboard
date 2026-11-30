@@ -1,43 +1,57 @@
-import { GET_INDOOR_AQI } from '../actions/indoorWeather';
+import { GET_INDOOR_PM25, pm25Sensors } from '../actions/indoorWeather';
+import { parseSensorNumber } from '../helper';
 
-const defaultState = {
+const createRoom = sensor => ({
+  key: sensor.key,
+  label: sensor.label,
   Data: '',
   LastUpdate: '',
   isStale: false,
   lastValidData: '',
   lastValidLastUpdate: '',
+});
+
+const defaultState = {
+  rooms: pm25Sensors.map(createRoom),
 };
 
-// HA returns the string "unavailable" (or "unknown") when the sensor is offline.
-// A valid reading starts with a number, optionally followed by a unit.
-const isUnavailable = (value) => {
-  const token = String(value || '').trim().split(/\s+/)[0];
-
-  return token === '' || !Number.isFinite(Number(token));
-};
+// HA 返回 "unavailable"（或 "unknown"）表示传感器离线；有效读数以数字开头。
+const isUnavailable = (value) => parseSensorNumber(value) === null;
 
 export default function reducer(state = defaultState, action) {
 
   switch (action.type) {
-    case GET_INDOOR_AQI: {
-      const { Data, LastUpdate } = action.payload;
+    case GET_INDOOR_PM25: {
+      const incomingRooms = {};
 
-      if (isUnavailable(Data)) {
-        // Keep showing the last valid reading while the sensor is unavailable.
-        return Object.assign({}, state, {
-          Data: state.lastValidData || Data,
-          LastUpdate: state.lastValidLastUpdate,
-          isStale: true,
-        });
-      }
-
-      return Object.assign({}, state, {
-        Data,
-        LastUpdate,
-        isStale: false,
-        lastValidData: Data,
-        lastValidLastUpdate: LastUpdate,
+      (action.payload.rooms || []).forEach(room => {
+        incomingRooms[room.key] = room;
       });
+
+      const rooms = state.rooms.map(previous => {
+        const room = incomingRooms[previous.key] || {};
+        const data = room.Data == null ? '' : room.Data;
+        const lastUpdate = room.LastUpdate || '';
+
+        if (isUnavailable(data)) {
+          // 只影响该房间：保留上次有效读数并标记 stale。
+          return Object.assign({}, previous, {
+            Data: previous.lastValidData,
+            LastUpdate: previous.lastValidLastUpdate,
+            isStale: true,
+          });
+        }
+
+        return Object.assign({}, previous, {
+          Data: data,
+          LastUpdate: lastUpdate,
+          isStale: false,
+          lastValidData: data,
+          lastValidLastUpdate: lastUpdate,
+        });
+      });
+
+      return Object.assign({}, state, { rooms });
     }
     default:
       return state;

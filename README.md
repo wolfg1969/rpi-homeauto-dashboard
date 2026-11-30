@@ -1,6 +1,6 @@
 # Homeauto Dashboard
 
-显示室内外天气及空气质量，数据来源：~~和风天气 API、本地 Domoticz API~~ 本地 HA Rest API
+显示室内外天气及空气质量（室内按房间显示 PM2.5），数据来源：~~和风天气 API、本地 Domoticz API~~ 本地 HA Rest API
 
 ## 本地开发
 
@@ -27,10 +27,12 @@ cp .env.example .env
 | `REACT_APP_HA_API_URL` | Home Assistant REST API 根地址，必须包含 `/api`，例如 `http://homeassistant.local:8123/api` |
 | `REACT_APP_HA_API_TOKEN` | 长期访问令牌，在 HA 的「个人资料 → 安全 → 长期访问令牌」中创建 |
 | `REACT_APP_HA_WEATHER_ENTITY_ID` | 室外天气实体（`weather.*`），需提供 `qweather_*` 等属性 |
-| `REACT_APP_HA_INDOOR_AQI_ENTITY_ID` | 室内空气质量传感器（`sensor.*`） |
+| `REACT_APP_HA_INDOOR_PM25_SENSORS` | 室内 PM2.5 传感器 JSON 数组，按卡片显示顺序排列（最多 4 个），例如 `[{"label":"客厅","entity_id":"sensor.*"}, ...]` |
 | `REACT_APP_HA_INDOOR_TEMPERATURE_ENTITY_ID` | 室内温度传感器（`sensor.*`） |
 | `REACT_APP_HA_INDOOR_HUMIDITY_ENTITY_ID` | 室内湿度传感器（`sensor.*`） |
 | `REACT_APP_HA_INDOOR_PRESSURE_ENTITY_ID` | 室内气压传感器（`sensor.*`） |
+
+> 旧的 `REACT_APP_HA_INDOOR_AQI_ENTITY_ID` 已由 `REACT_APP_HA_INDOOR_PM25_SENSORS` 取代；房间名与实体 ID 都通过该 JSON 数组配置，升级后需同步更新 `.env`。
 
 `REACT_APP_*` 变量在启动/构建时注入，修改 `.env` 后需要重启开发服务器。`.env` 已被 `.gitignore` 忽略，请勿提交。
 

@@ -33,10 +33,12 @@
 | `REACT_APP_HA_API_URL` | HA REST API 根地址，必须包含 `/api`，例如 `http://homeassistant.local:8123/api` |
 | `REACT_APP_HA_API_TOKEN` | HA 长期访问令牌，所有请求使用 `Authorization: Bearer <token>` |
 | `REACT_APP_HA_WEATHER_ENTITY_ID` | 室外天气实体（`weather.*`），`qweather_pro.get_weather` 服务的调用目标 |
-| `REACT_APP_HA_INDOOR_AQI_ENTITY_ID` | 室内空气质量传感器（`sensor.*`） |
+| `REACT_APP_HA_INDOOR_PM25_SENSORS` | 室内 PM2.5 传感器 JSON 数组，按卡片显示顺序排列（最多 4 个）：`[{"label":"客厅","entity_id":"sensor.*"}, ...]` |
 | `REACT_APP_HA_INDOOR_TEMPERATURE_ENTITY_ID` | 室内温度传感器（`sensor.*`） |
 | `REACT_APP_HA_INDOOR_HUMIDITY_ENTITY_ID` | 室内湿度传感器（`sensor.*`） |
 | `REACT_APP_HA_INDOOR_PRESSURE_ENTITY_ID` | 室内气压传感器（`sensor.*`） |
+
+旧的 `REACT_APP_HA_INDOOR_AQI_ENTITY_ID` 已由 `REACT_APP_HA_INDOOR_PM25_SENSORS` 取代；房间名（`label`）与实体 ID（`entity_id`）均在 `.env` 中配置，代码中不硬编码房间名。
 
 不要在代码中硬编码新的 URL、令牌或实体 ID，统一走环境变量。`src/actions/bingWallpaper.js` 中的 `http://start.home.lan:8083/proxy/` 是已知的硬编码例外。
 
@@ -51,7 +53,7 @@ src/actions/*.js          thunk action creators，负责调用 HA API 并转换�
 src/reducers/*.js         每个数据域一个 reducer，仅负责保存 state
 src/reducers/index.js     combineReducers 注册所有 reducer
 src/components/*.js       展示组件，通过 connect/mapStateToProps 取 state
-src/helper.js             AQI 数值到颜色 class 的映射
+src/helper.js             AQI/PM2.5 数值到颜色 class 的映射
 src/registerServiceWorker.js  CRA 默认 service worker
 scripts/with-node14.sh    使用 Node 14 工具链执行命令（开发、构建入口）
 ```
@@ -61,7 +63,7 @@ scripts/with-node14.sh    使用 Node 14 工具链执行命令（开发、构建
 `App.js` 在 `componentDidMount` 中发起首次加载，并用一个每秒的调度器统一驱动时钟与数据轮询。页面隐藏（`document.hidden`）时暂停，恢复可见时立即补跑过期任务；`online` 事件会重置所有任务并立即重试。卸载时会清理定时器和事件监听。
 
 - 时钟：每 1 秒（`CLOCK_TICK` 被 redux-logger 过滤，不打印）
-- 室内空气质量 / 室内天气：每 5 分钟（由 `getIndoorWeather` 的一次 `template` 调用同时更新）
+- 室内 PM2.5（4 个房间）/ 室内天气：每 5 分钟（由 `getIndoorWeather` 的一次 `template` 调用同时更新）
 - 室外空气质量 / 室外天气：每 30 分钟（由 `getOutdoorWeather` 的一次 `get_weather` 调用同时更新）
 - Bing 壁纸：每 12 小时
 
@@ -72,7 +74,7 @@ scripts/with-node14.sh    使用 Node 14 工具链执行命令（开发、构建
 | 用途 | 请求 |
 | --- | --- |
 | 读取实体状态 | `GET {apiURL}/states/{entity_id}` |
-| 模板渲染（室内温湿度/气压/AQI） | `POST {apiURL}/template`，body 为 `{ "template": "..." }`，一次渲染同时返回室内天气与 AQI |
+| 模板渲染（室内温湿度/气压/PM2.5 传感器列表） | `POST {apiURL}/template`，body 为 `{ "template": "..." }`，一次渲染同时返回室内天气与各传感器 PM2.5 |
 | 室外天气/预报/空气质量/预警 | `POST {apiURL}/services/qweather_pro/get_weather?return_response`，body 为 `{ "entity_id": "weather.*" }` |
 | 灯光控制 | `POST {apiURL}/webhook/{hook_name}`（`turn_off_all_lights`、`toggle_door_light`） |
 
@@ -85,9 +87,9 @@ scripts/with-node14.sh    使用 Node 14 工具链执行命令（开发、构建
 - 预报取 `service_response.daily` 的前 3 天，白天/夜间字段分别来自 `daytime` 与 `nighttime`，温度取 `temp_min` / `temp_max`。
 - 室外空气质量取 `service_response.aqi` 的 `aqi` / `category` / `primary`；天气预警取 `service_response.warning` 数组的 `title`（无标题时回退 `text`）。
 - `getOutdoorWeather` 一次请求会同时 dispatch `GET_OUTDOOR_WEATHER` 和 `GET_OUTDOOR_AQI`，两个 reducer 分别保存各自的 state。
-- 室内 AQI reducer 会把 `unavailable` / `unknown` 视为无效值，保留上一次有效读数并设置 `isStale: true`，组件据此显示离线提示。
-- `src/actions/indoorWeather.js` 的模板同时渲染温度、湿度、气压和室内 AQI，并 dispatch `GET_INDOOR_WEATHER` 与 `GET_INDOOR_AQI` 两个 action。AQI 数据位于模板返回的 `aqi` 对象中（`aqi.Data` / `aqi.lastUpdate`），其时间取 AQI 实体自身的 `last_changed`；天气的 `LastUpdate` 取温度实体（`REACT_APP_HA_INDOOR_TEMPERATURE_ENTITY_ID`）的 `last_changed`。
-- 室内 AQI 使用 `getChinaAqiClassName`（中国 AQI 分级），室外 AQI 在 `AirQuality` 组件中通过 `aqiData` 分支同样使用该分级；`getAqiClassName` 为另一套分级。
+- 室内 PM2.5 的 reducer（`state.indoorAirQuality`）按房间保存数组 `rooms`，每项为 `{ key, label, Data, LastUpdate, isStale, lastValidData, lastValidLastUpdate }`，顺序即卡片内 2×2 顺序。每个房间独立判断 `unavailable` / `unknown`：无效时保留该房间上次有效读数并设置 `isStale: true`，其他房间不受影响；数值 `0` 视为有效。`IndoorPm25` 组件据此显示「离线」或「暂无数据」。
+- `src/actions/indoorWeather.js` 的模板同时渲染温度、湿度、气压和 PM2.5 传感器列表，并 dispatch `GET_INDOOR_WEATHER` 与 `GET_INDOOR_PM25` 两个 action。传感器列表由 `parsePm25Sensors` 从 `REACT_APP_HA_INDOOR_PM25_SENSORS` 解析（JSON 数组，顺序即显示顺序，内部 `key` 按数组下标生成），标签和实体 ID 均不在代码中硬编码。模板返回 `pm25 = { key: { Data, lastUpdate } }`，`lastUpdate` 取各 PM2.5 传感器自身的 `last_changed`；天气的 `LastUpdate` 取温度实体（`REACT_APP_HA_INDOOR_TEMPERATURE_ENTITY_ID`）的 `last_changed`。模板先判断 `states(entity)` 是否为 `unknown` / `unavailable` 再读取 `last_changed`，实体缺失或未配置不会导致整次渲染失败。
+- 室内 PM2.5 使用 `getPm25ClassName` 按浓度分级（µg/m³：≤35 绿、≤75 黄、≤115 橙、≤150 红、≤250 紫、>250 褐红）；室外 AQI 在 `AirQuality` 组件中通过 `aqiData` 分支使用 `getChinaAqiClassName`。`getAqiClassName` 是旧分级，当前仅保留在 `AirQuality` 已不再使用的室内分支中。
 - `App.js` 中 `ClassSchedule` 的渲染已被注释掉，相关 action/reducer/组件仍保留。
 
 ## 代码约定

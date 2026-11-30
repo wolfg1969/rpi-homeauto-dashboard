@@ -5,6 +5,7 @@ import React, { Component } from 'react';
 import AirQuality  from './components/AirQuality';
 // import ClassSchedule from './components/ClassSchedule';
 import Clock from './components/Clock';
+import IndoorPm25 from './components/IndoorPm25';
 import IndoorWeather from './components/IndoorWeather';
 import OutdoorWeather from './components/OutdoorWeather';
 import { connect } from 'react-redux';
@@ -194,13 +195,7 @@ class App extends Component {
           </div>
       
           <div className="column col-4">
-            {
-              (() => {
-                const { Data, LastUpdate, isStale } = this.props.indoorAirQuality;
-                const aqiVal = Data.split(' ')[0]
-                return <AirQuality title="室内空气质量" aqi={aqiVal} aqiText="" lastUpdate={LastUpdate} isStale={isStale} />
-              })()
-            }
+            <IndoorPm25 rooms={this.props.indoorAirQuality.rooms} />
           </div>
       
           <div className="column col-4">

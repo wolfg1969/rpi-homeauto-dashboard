@@ -261,6 +261,102 @@ small.warning {
   background: rgba(128, 0, 0, 0.85);
 }
 
+/* 室内 PM2.5：卡内 2×2 房间网格 */
+.info-card.indoor-pm25 {
+  padding-bottom: 4px;
+}
+
+.info-card.indoor-pm25 > h6 {
+  font-size: 14px;
+  padding-top: 6px;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.pm25-unit {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.pm25-grid {
+  display: flex;
+  flex-wrap: wrap;
+  height: 108px;
+}
+
+.pm25-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 108px;
+  font-size: 13px;
+  color: #BDBDBD;
+}
+
+.pm25-cell {
+  box-sizing: border-box;
+  width: 50%;
+  height: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.pm25-room {
+  font-size: 12px;
+  color: #E6E6E6;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pm25-status {
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #FFE082;
+}
+
+.pm25-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.pm25-value.pm25-unavailable {
+  font-size: 20px;
+  color: #BDBDBD;
+}
+
+.pm25-green {
+  color: #6EE7B7;
+}
+
+.pm25-yellow {
+  color: #FDE047;
+}
+
+.pm25-orange {
+  color: #FB923C;
+}
+
+.pm25-red {
+  color: #F87171;
+}
+
+.pm25-purple {
+  color: #C084FC;
+}
+
+.pm25-maroon {
+  color: #D98880;
+}
+
 .info-card.class-schedule {
   height: 100%;
   background: rgba(0, 0, 0, 0.70);
@@ -332,5 +428,17 @@ small.warning {
 
   .weather.outdoor .temp > p > i {
     margin-left: 5px;
+  }
+
+  .info-card.indoor-pm25 > h6 {
+    font-size: 13px;
+  }
+
+  .pm25-room {
+    font-size: 11px;
+  }
+
+  .pm25-value {
+    font-size: 21px;
   }
 }
