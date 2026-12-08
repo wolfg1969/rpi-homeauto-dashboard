@@ -81,7 +81,7 @@ body::after {
 .weather.outdoor > div {
   /*display: inline-block;
   width: 50%;*/
-  padding: 0 30px;
+  padding: 0 15px;
   vertical-align: middle;
 }
 
@@ -123,8 +123,8 @@ body::after {
 }
 
 .weather.outdoor .summary {
-  margin: 0 0 5px 0;
-  padding: 0 5px;
+  margin: 15px 0;
+  padding: 0 15px;
   line-height: 1.1;
 }
 
