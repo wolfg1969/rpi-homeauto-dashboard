@@ -106,7 +106,7 @@ class OutdoorWeather extends Component {
                 condText = `${textDay}转${textNight}`;
               }
               
-              const temp = `${tempMin} - ${tempMax}\u2103`;
+              const temp = `${tempMin} / ${tempMax}\u2103`;
               
               return (
               <div className="column col-4 text-center" key={index}>
